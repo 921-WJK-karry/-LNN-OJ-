@@ -1,0 +1,1118 @@
+/* 姓名：李南诺 | 学号：24002120324
+   时间：2026-12-11 | 大模型：GLM-5.3-Flash
+   说明：AI 旅行规划师页面样式——蓝色系浅色简洁风（主色 #2563eb 系），
+         白卡片 + 圆角 14-18px + 柔和阴影 + 悬停微抬；与 LNN_common.css 令牌兼容；
+         含结果区标题行小按钮（LNN_tv_mini_btn）、历史方案 chip 条、
+         行程结果区薄荷渐变滚动条、480px 窄屏断点 */
+
+/* ========== 页面级设计令牌（蓝色系） ========== */
+:root {
+  --LNN-tv-blue: #2563eb;
+  --LNN-tv-blue-deep: #1d4ed8;
+  --LNN-tv-sky: #3b82f6;
+  --LNN-tv-blue-soft: rgba(37, 99, 235, 0.08);
+  --LNN-tv-blue-border: rgba(37, 99, 235, 0.20);
+  --LNN-tv-green: #16a34a;
+  --LNN-tv-red: #dc2626;
+  --LNN-tv-gray: #94a3b8;
+  --LNN-tv-text: #1e293b;
+  --LNN-tv-text-sub: #64748b;
+  --LNN-tv-text-muted: #94a3b8;
+  --LNN-tv-card: #ffffff;
+  --LNN-tv-shadow: 0 6px 24px rgba(37, 99, 235, 0.10);
+  --LNN-tv-shadow-hover: 0 12px 30px rgba(37, 99, 235, 0.18);
+  --LNN-tv-radius: 18px;
+  --LNN-tv-radius-sm: 14px;
+}
+
+/* 蓝色调浅色背景（覆盖 common 的薄荷绿底） */
+.LNN_tv_body {
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(37, 99, 235, 0.10), transparent 60%),
+    radial-gradient(800px 500px at -10% 25%, rgba(56, 189, 248, 0.10), transparent 60%),
+    linear-gradient(165deg, #f5f8ff 0%, #eef4ff 55%, #f6f9ff 100%);
+  background-attachment: fixed;
+  color: var(--LNN-tv-text);
+}
+
+/* 蓝色光球（覆盖 common 光球配色） */
+.LNN_tv_body .LNN_glow_1 {
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.30), rgba(37, 99, 235, 0) 70%);
+}
+
+.LNN_tv_body .LNN_glow_2 {
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.28), rgba(129, 140, 248, 0.16) 55%, rgba(56, 189, 248, 0) 72%);
+}
+
+/* ========== 顶部条 ========== */
+.LNN_tv_topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--LNN-tv-blue-border);
+}
+
+.LNN_tv_topbar_inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.LNN_tv_back {
+  font-size: 14.5px;
+  color: var(--LNN-tv-text-sub);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--LNN-tv-blue-soft);
+  transition: all 0.25s ease;
+}
+
+.LNN_tv_back:hover {
+  color: var(--LNN-tv-blue);
+  transform: translateX(-3px);
+}
+
+/* 状态灯胶囊（灰 / 绿 / 红） */
+.LNN_tv_status_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  max-width: 62vw;
+}
+
+.LNN_tv_status_dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  animation: LNN_blink 1.6s ease infinite;
+}
+
+.LNN_tv_status_idle {
+  color: var(--LNN-tv-text-sub);
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.30);
+}
+.LNN_tv_status_idle .LNN_tv_status_dot { background: var(--LNN-tv-gray); }
+
+.LNN_tv_status_ok {
+  color: var(--LNN-tv-green);
+  background: rgba(22, 163, 74, 0.10);
+  border-color: rgba(22, 163, 74, 0.30);
+}
+.LNN_tv_status_ok .LNN_tv_status_dot { background: var(--LNN-tv-green); animation: none; box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15); }
+
+.LNN_tv_status_error {
+  color: var(--LNN-tv-red);
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.30);
+}
+.LNN_tv_status_error .LNN_tv_status_dot { background: var(--LNN-tv-red); }
+
+/* ========== 主容器与 Hero ========== */
+.LNN_tv_main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+}
+
+.LNN_tv_hero {
+  text-align: center;
+  padding: 52px 0 30px;
+  animation: LNN_fade_up 0.5s ease both;
+}
+
+.LNN_tv_badge {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--LNN-tv-blue);
+  background: var(--LNN-tv-blue-soft);
+  border: 1px solid var(--LNN-tv-blue-border);
+  padding: 5px 16px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.LNN_tv_hero_title {
+  font-size: 40px;
+  line-height: 1.3;
+  margin-bottom: 14px;
+}
+
+.LNN_tv_highlight {
+  background: linear-gradient(95deg, var(--LNN-tv-blue), var(--LNN-tv-sky));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.LNN_tv_hero_sub {
+  font-size: 15px;
+  color: var(--LNN-tv-text-sub);
+  margin-bottom: 22px;
+}
+
+/* 流程条 chips */
+.LNN_tv_flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.LNN_tv_flow_chip {
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--LNN-tv-card);
+  border: 1px solid var(--LNN-tv-blue-border);
+  box-shadow: var(--LNN-tv-shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.LNN_tv_flow_chip:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--LNN-tv-shadow-hover);
+}
+
+.LNN_tv_flow_arrow {
+  color: var(--LNN-tv-text-muted);
+  font-size: 13px;
+}
+
+/* ========== 步骤横条卡 ========== */
+.LNN_tv_steps_card {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  background: var(--LNN-tv-card);
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-radius: var(--LNN-tv-radius);
+  box-shadow: var(--LNN-tv-shadow);
+  padding: 18px 20px;
+  margin-bottom: 42px;
+  animation: LNN_fade_up 0.55s ease both;
+}
+
+.LNN_tv_step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: var(--LNN-tv-radius-sm);
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.LNN_tv_step:hover {
+  transform: translateY(-4px);
+  background: var(--LNN-tv-blue-soft);
+}
+
+.LNN_tv_step_num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, var(--LNN-tv-blue), var(--LNN-tv-sky));
+  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.30);
+}
+
+.LNN_tv_step_ready .LNN_tv_step_num {
+  background: linear-gradient(135deg, var(--LNN-tv-green), #4ade80);
+  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.30);
+}
+
+.LNN_tv_step_name {
+  font-size: 14.5px;
+  font-weight: bold;
+}
+
+.LNN_tv_step_desc {
+  font-size: 12.5px;
+  color: var(--LNN-tv-text-sub);
+}
+
+.LNN_tv_step_arrow {
+  align-self: center;
+  color: var(--LNN-tv-text-muted);
+  font-size: 16px;
+  flex: none;
+}
+
+/* ========== 章节通用 ========== */
+.LNN_tv_section {
+  margin-bottom: 46px;
+  animation: LNN_fade_up 0.55s ease both;
+}
+
+.LNN_tv_section_head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.LNN_tv_section_no {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, var(--LNN-tv-blue), var(--LNN-tv-sky));
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
+}
+
+.LNN_tv_section_title {
+  font-size: 22px;
+}
+
+.LNN_tv_section_hint {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--LNN-tv-text-muted);
+}
+
+.LNN_tv_section_desc {
+  font-size: 14.5px;
+  color: var(--LNN-tv-text-sub);
+  margin-bottom: 16px;
+}
+
+/* ========== 准备章节：步骤列表卡 ========== */
+.LNN_tv_prep_card {
+  background: var(--LNN-tv-card);
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-radius: var(--LNN-tv-radius);
+  box-shadow: var(--LNN-tv-shadow);
+  padding: 8px 22px;
+  margin-bottom: 16px;
+}
+
+.LNN_tv_prep_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px dashed var(--LNN-tv-blue-border);
+}
+
+.LNN_tv_prep_info b {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.LNN_tv_prep_link {
+  font-size: 13.5px;
+  color: var(--LNN-tv-blue);
+  background: var(--LNN-tv-blue-soft);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-family: Consolas, monospace;
+}
+
+.LNN_tv_prep_btns {
+  display: flex;
+  gap: 10px;
+}
+
+.LNN_tv_btn_ghost,
+.LNN_tv_btn_solid_sm {
+  font-size: 13.5px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: 1px solid var(--LNN-tv-blue-border);
+}
+
+.LNN_tv_btn_ghost {
+  background: var(--LNN-tv-card);
+  color: var(--LNN-tv-blue);
+}
+
+.LNN_tv_btn_ghost:hover {
+  background: var(--LNN-tv-blue-soft);
+  transform: translateY(-2px);
+  box-shadow: var(--LNN-tv-shadow);
+}
+
+.LNN_tv_btn_solid_sm {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--LNN-tv-blue), var(--LNN-tv-sky));
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
+}
+
+.LNN_tv_btn_solid_sm:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--LNN-tv-shadow-hover);
+}
+
+.LNN_tv_prep_item {
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--LNN-tv-blue-border);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.LNN_tv_prep_item:last-child { border-bottom: none; }
+
+.LNN_tv_prep_item b {
+  font-size: 14.5px;
+  color: var(--LNN-tv-blue);
+}
+
+.LNN_tv_prep_item span {
+  font-size: 13.5px;
+  color: var(--LNN-tv-text-sub);
+  line-height: 1.7;
+}
+
+/* 蓝色安全提醒框 */
+.LNN_tv_warn_box {
+  background: var(--LNN-tv-blue-soft);
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-left: 4px solid var(--LNN-tv-blue);
+  border-radius: var(--LNN-tv-radius-sm);
+  padding: 14px 18px;
+  font-size: 13.5px;
+  color: var(--LNN-tv-blue-deep);
+  line-height: 1.7;
+}
+
+/* ========== 体验区面板与表单 ========== */
+.LNN_tv_panel {
+  background: var(--LNN-tv-card);
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-radius: var(--LNN-tv-radius);
+  box-shadow: var(--LNN-tv-shadow);
+  padding: 24px;
+  transition: box-shadow 0.25s ease;
+}
+
+.LNN_tv_panel:hover {
+  box-shadow: var(--LNN-tv-shadow-hover);
+}
+
+.LNN_tv_form {
+  margin-bottom: 6px;
+}
+
+.LNN_tv_form_row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.LNN_tv_field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.LNN_tv_field_wide { margin-bottom: 14px; }
+
+.LNN_tv_field_label {
+  font-size: 13px;
+  color: var(--LNN-tv-text-sub);
+}
+
+.LNN_tv_field input,
+.LNN_tv_field select,
+.LNN_tv_field textarea {
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--LNN-tv-text);
+  background: #f8fafc;
+  border: 1.5px solid var(--LNN-tv-blue-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  resize: vertical;
+}
+
+.LNN_tv_field input:focus,
+.LNN_tv_field select:focus,
+.LNN_tv_field textarea:focus {
+  border-color: var(--LNN-tv-blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  background: #fff;
+}
+
+.LNN_tv_btn_primary {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, var(--LNN-tv-blue), var(--LNN-tv-sky));
+  border: none;
+  border-radius: 999px;
+  padding: 12px 34px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.30);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+}
+
+.LNN_tv_btn_primary:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--LNN-tv-shadow-hover);
+}
+
+.LNN_tv_btn_primary:active {
+  animation: LNN_jelly 0.4s ease;
+}
+
+.LNN_tv_btn_primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========== 加载动画：转圈罗盘 + 文案轮换 ========== */
+.LNN_tv_loading {
+  text-align: center;
+  padding: 34px 0 20px;
+}
+
+.LNN_tv_compass {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 4px solid var(--LNN-tv-blue-soft);
+  border-top-color: var(--LNN-tv-blue);
+  border-right-color: var(--LNN-tv-sky);
+  position: relative;
+  animation: LNN_tv_spin 1.1s linear infinite;
+}
+
+.LNN_tv_compass::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  background: linear-gradient(180deg, var(--LNN-tv-red), transparent);
+  transform: translate(-50%, -70%) rotate(38deg);
+  border-radius: 3px;
+}
+
+@keyframes LNN_tv_spin {
+  to { transform: rotate(360deg); }
+}
+
+.LNN_tv_loading_text {
+  font-size: 14px;
+  color: var(--LNN-tv-text-sub);
+}
+
+/* ========== 行程结果（Markdown 渲染，超长时滚动） ========== */
+.LNN_tv_result {
+  margin-top: 18px;
+  max-height: 560px;
+  overflow-y: auto;
+  background: #f8fafc;
+  border: 1.5px dashed var(--LNN-tv-blue-border);
+  border-radius: var(--LNN-tv-radius-sm);
+  padding: 22px 26px;
+  font-size: 14px;
+  line-height: 1.8;
+  animation: LNN_fade_up 0.4s ease both;
+}
+
+/* 结果区自定义滚动条：渐变薄荷色，与全站 LNN_common.css 滚动条一致 */
+.LNN_tv_result::-webkit-scrollbar {
+  width: 8px;
+}
+
+.LNN_tv_result::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.LNN_tv_result::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--LNN-accent), var(--LNN-accent-2));
+  border-radius: 999px;
+  border: 2px solid #f2fbf8;
+}
+
+.LNN_tv_result::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #1ea892, #3d94f5);
+}
+
+.LNN_tv_result h3 {
+  font-size: 18px;
+  color: var(--LNN-tv-blue-deep);
+  margin: 18px 0 10px;
+  padding-left: 12px;
+  border-left: 4px solid var(--LNN-tv-blue);
+}
+
+.LNN_tv_result h3:first-child { margin-top: 0; }
+
+.LNN_tv_result h4 {
+  font-size: 15px;
+  color: var(--LNN-tv-text);
+  margin: 12px 0 8px;
+}
+
+.LNN_tv_result ul,
+.LNN_tv_result ol {
+  padding-left: 22px;
+  margin: 8px 0;
+}
+
+.LNN_tv_result li { margin: 5px 0; }
+
+.LNN_tv_result p { margin: 8px 0; }
+
+.LNN_tv_result strong { color: var(--LNN-tv-blue-deep); }
+
+.LNN_tv_md_table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 13.5px;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.LNN_tv_md_table th,
+.LNN_tv_md_table td {
+  border: 1px solid var(--LNN-tv-blue-border);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.LNN_tv_md_table th {
+  background: var(--LNN-tv-blue-soft);
+  color: var(--LNN-tv-blue-deep);
+  font-weight: bold;
+}
+
+/* 行程卡底部元信息 */
+.LNN_tv_meta {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--LNN-tv-text-muted);
+  text-align: right;
+}
+
+/* 错误卡 */
+.LNN_tv_error_card {
+  margin-top: 18px;
+  background: rgba(220, 38, 38, 0.06);
+  border: 1px solid rgba(220, 38, 38, 0.30);
+  border-left: 4px solid var(--LNN-tv-red);
+  border-radius: var(--LNN-tv-radius-sm);
+  padding: 14px 18px;
+  font-size: 14px;
+  color: var(--LNN-tv-red);
+  animation: LNN_fade_up 0.4s ease both;
+}
+
+/* 兜底标签 */
+.LNN_tv_fallback_tag {
+  display: inline-block;
+  font-size: 12px;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 999px;
+  padding: 3px 12px;
+  margin-bottom: 12px;
+}
+
+/* ========== 结果区标题行与小按钮（复制 / 下载 / 清空 / 历史清空） ========== */
+.LNN_tv_result_head {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  animation: LNN_fade_up 0.4s ease both;
+}
+
+.LNN_tv_result_head + .LNN_tv_result,
+.LNN_tv_result_head + .LNN_tv_pack_progress_wrap,
+.LNN_tv_result_head + .LNN_tv_pack_progress_wrap + .LNN_tv_pack_result {
+  margin-top: 12px;
+}
+
+.LNN_tv_result_title {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--LNN-tv-text);
+  padding-left: 12px;
+  border-left: 4px solid var(--LNN-tv-blue);
+}
+
+.LNN_tv_result_btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 白底描边小按钮，hover 变蓝 */
+.LNN_tv_mini_btn {
+  font-size: 12.5px;
+  color: var(--LNN-tv-text-sub);
+  background: #ffffff;
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-radius: 999px;
+  padding: 5px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.LNN_tv_mini_btn:hover {
+  color: var(--LNN-tv-blue);
+  border-color: var(--LNN-tv-blue);
+  background: var(--LNN-tv-blue-soft);
+  transform: translateY(-2px);
+  box-shadow: var(--LNN-tv-shadow);
+}
+
+.LNN_tv_mini_btn:active {
+  transform: translateY(0);
+}
+
+/* ========== 历史方案 chip 条 ========== */
+.LNN_tv_history_bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--LNN-tv-blue-soft);
+  border: 1px dashed var(--LNN-tv-blue-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+
+.LNN_tv_history_label {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--LNN-tv-blue-deep);
+  flex: none;
+}
+
+.LNN_tv_history_chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.LNN_tv_history_chip {
+  font-size: 12.5px;
+  color: var(--LNN-tv-text-sub);
+  background: #ffffff;
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.LNN_tv_history_chip:hover {
+  color: var(--LNN-tv-blue);
+  border-color: var(--LNN-tv-blue);
+  background: var(--LNN-tv-blue-soft);
+  transform: translateY(-2px);
+  box-shadow: var(--LNN-tv-shadow);
+}
+
+/* ========== 打包清单 ========== */
+.LNN_tv_pack_progress_wrap {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.LNN_tv_pack_progress_text {
+  font-size: 13.5px;
+  color: var(--LNN-tv-text-sub);
+  white-space: nowrap;
+}
+
+.LNN_tv_pack_bar {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--LNN-tv-blue-soft);
+  overflow: hidden;
+}
+
+.LNN_tv_pack_bar_fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--LNN-tv-blue), var(--LNN-tv-sky));
+  transition: width 0.3s ease;
+}
+
+.LNN_tv_pack_result {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  animation: LNN_fade_up 0.4s ease both;
+}
+
+.LNN_tv_pack_group {
+  background: #f8fafc;
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-radius: var(--LNN-tv-radius-sm);
+  padding: 14px 16px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.LNN_tv_pack_group:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--LNN-tv-shadow);
+}
+
+.LNN_tv_pack_cat {
+  font-size: 14.5px;
+  color: var(--LNN-tv-blue-deep);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--LNN-tv-blue-border);
+}
+
+.LNN_tv_pack_item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 0;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.LNN_tv_pack_item:hover { color: var(--LNN-tv-blue); }
+
+.LNN_tv_pack_check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--LNN-tv-blue);
+  cursor: pointer;
+  flex: none;
+}
+
+.LNN_tv_pack_check:checked + .LNN_tv_pack_name {
+  color: var(--LNN-tv-text-muted);
+  text-decoration: line-through;
+}
+
+.LNN_tv_pack_name { flex: 1; }
+
+.LNN_tv_pack_note {
+  font-size: 11.5px;
+  color: var(--LNN-tv-blue);
+  background: var(--LNN-tv-blue-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+/* ========== 页脚与 Toast ========== */
+.LNN_tv_footer {
+  text-align: center;
+  font-size: 13px;
+  color: var(--LNN-tv-text-muted);
+  padding: 10px 0 20px;
+  border-top: 1px dashed var(--LNN-tv-blue-border);
+}
+
+.LNN_tv_toast {
+  position: fixed;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  z-index: 99;
+  background: rgba(30, 41, 59, 0.92);
+  color: #fff;
+  font-size: 13.5px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.30);
+  animation: LNN_fade_up 0.3s ease both;
+}
+
+.LNN_tv_hidden { display: none !important; }
+
+/* ========== 响应式 ========== */
+@media (max-width: 860px) {
+  .LNN_tv_steps_card { flex-direction: column; gap: 10px; }
+  .LNN_tv_step_arrow { display: none; }
+  .LNN_tv_hero_title { font-size: 30px; }
+  .LNN_tv_hero_sub br { display: none; }
+}
+
+/* ========== 当前接入信息小卡（参考范例站点「接入三件套」卡片） ========== */
+.LNN_tv_access_card {
+  background: var(--LNN-tv-card);
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-left: 4px solid var(--LNN-tv-blue);
+  border-radius: var(--LNN-tv-radius-sm);
+  box-shadow: var(--LNN-tv-shadow);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+
+.LNN_tv_access_title {
+  display: inline-block;
+  font-size: 14.5px;
+  font-weight: bold;
+  color: var(--LNN-tv-blue-deep);
+  margin-bottom: 12px;
+}
+
+.LNN_tv_access_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px 20px;
+}
+
+.LNN_tv_access_item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.LNN_tv_access_label {
+  color: var(--LNN-tv-text-muted);
+  font-size: 12px;
+}
+
+.LNN_tv_access_value {
+  font-size: 13px;
+  color: var(--LNN-tv-blue);
+  background: var(--LNN-tv-blue-soft);
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-family: Consolas, monospace;
+  width: fit-content;
+}
+
+.LNN_tv_access_value_txt {
+  color: var(--LNN-tv-text-sub);
+  line-height: 1.6;
+}
+
+/* ========== Demo 小技巧提示行 ========== */
+.LNN_tv_tip_line {
+  font-size: 13px;
+  color: var(--LNN-tv-blue-deep);
+  background: var(--LNN-tv-blue-soft);
+  border: 1px dashed var(--LNN-tv-blue-border);
+  border-radius: 10px;
+  padding: 9px 14px;
+  margin-bottom: 16px;
+  line-height: 1.7;
+}
+
+/* ========== 真实操作截图（智谱平台） ========== */
+.LNN_tv_shots {
+  margin-top: 26px;
+}
+
+/* 蓝色竖条小标题，与结果区标题风格一致 */
+.LNN_tv_sub_title {
+  font-size: 16.5px;
+  color: var(--LNN-tv-text);
+  padding-left: 12px;
+  border-left: 4px solid var(--LNN-tv-blue);
+  margin-bottom: 14px;
+}
+
+.LNN_tv_shots_grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.LNN_tv_shot_card {
+  margin: 0;
+  background: var(--LNN-tv-card);
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-radius: var(--LNN-tv-radius-sm);
+  box-shadow: var(--LNN-tv-shadow);
+  padding: 10px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.LNN_tv_shot_card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--LNN-tv-shadow-hover);
+}
+
+/* 截图按原始 1917:1198 比例缩放，不拉伸变形 */
+.LNN_tv_shot_card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1917 / 1198;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--LNN-tv-blue-border);
+  background: #f1f5f9;
+  transition: transform 0.3s ease;
+}
+
+.LNN_tv_shot_card:hover img {
+  transform: scale(1.02);
+}
+
+.LNN_tv_shot_card figcaption {
+  font-size: 12.5px;
+  color: var(--LNN-tv-text-sub);
+  line-height: 1.6;
+  padding: 10px 4px 2px;
+}
+
+/* 第⑤张（API Key）跨两列整行展示 */
+.LNN_tv_shot_wide {
+  grid-column: span 2;
+}
+
+/* ========== 常见问题 FAQ（details/summary 折叠） ========== */
+.LNN_tv_faq_list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.LNN_tv_faq_item {
+  background: var(--LNN-tv-card);
+  border: 1px solid var(--LNN-tv-blue-border);
+  border-radius: var(--LNN-tv-radius-sm);
+  box-shadow: var(--LNN-tv-shadow);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease;
+}
+
+.LNN_tv_faq_item:hover {
+  box-shadow: var(--LNN-tv-shadow-hover);
+}
+
+.LNN_tv_faq_item summary {
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: bold;
+  color: var(--LNN-tv-text);
+  padding: 14px 18px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  user-select: none;
+}
+
+.LNN_tv_faq_item summary::-webkit-details-marker { display: none; }
+
+.LNN_tv_faq_item summary::after {
+  content: '＋';
+  font-size: 15px;
+  color: var(--LNN-tv-blue);
+  flex: none;
+  transition: transform 0.25s ease;
+}
+
+.LNN_tv_faq_item[open] summary::after { content: '－'; }
+
+.LNN_tv_faq_item[open] summary {
+  color: var(--LNN-tv-blue-deep);
+  border-bottom: 1px dashed var(--LNN-tv-blue-border);
+}
+
+.LNN_tv_faq_body {
+  padding: 12px 18px 14px;
+  font-size: 13.5px;
+  color: var(--LNN-tv-text-sub);
+  line-height: 1.8;
+  animation: LNN_fade_up 0.3s ease both;
+}
+
+.LNN_tv_faq_body code {
+  font-size: 12.5px;
+  color: var(--LNN-tv-blue);
+  background: var(--LNN-tv-blue-soft);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: Consolas, monospace;
+}
+
+.LNN_tv_faq_body b { color: var(--LNN-tv-blue-deep); }
+
+/* 窄屏：截图网格退化为单列 */
+@media (max-width: 720px) {
+  .LNN_tv_shots_grid { grid-template-columns: 1fr; }
+  .LNN_tv_shot_wide { grid-column: span 1; }
+}
+
+/* 手机窄屏：表单单列、步骤卡横向滚动、Hero 标题降级 */
+@media (max-width: 480px) {
+  .LNN_tv_hero { padding: 36px 0 22px; }
+  .LNN_tv_hero_title { font-size: 26px; }
+  .LNN_tv_form_row { grid-template-columns: 1fr; }
+  .LNN_tv_panel { padding: 16px 14px; }
+  .LNN_tv_result { padding: 16px 16px; max-height: 460px; }
+  /* 5 列步骤卡改横向滑动浏览 */
+  .LNN_tv_steps_card {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 12px 14px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .LNN_tv_step { flex: none; min-width: 116px; }
+  .LNN_tv_history_bar { padding: 8px 10px; }
+  .LNN_tv_history_chip { max-width: 140px; }
+  .LNN_tv_result_head { margin-top: 14px; }
+}

@@ -128,39 +128,44 @@ function LNN_splitChunks(LNN_text) {
 
 // ========== 数据库操作 ==========
 
-// 保存文件记录与文本块，返回文件 ID
-async function LNN_saveFile(LNN_meta, LNN_chunks) {
+// 默认业务场景：不传 scene 时按美食处理，保证现有美食页行为不变
+const LNN_DEFAULT_SCENE = 'food';
+
+// 保存文件记录与文本块（按 scene 隔离，默认 food），返回文件 ID
+async function LNN_saveFile(LNN_meta, LNN_chunks, LNN_scene) {
+  const LNN_sceneVal = LNN_scene || LNN_DEFAULT_SCENE;
   const [LNN_result] = await LNN_db.query(
-    'INSERT INTO LNN_kb_files (LNN_filename, LNN_original_name, LNN_file_type, LNN_file_size, LNN_chunk_count) VALUES (?,?,?,?,?)',
-    [LNN_meta.LNN_filename, LNN_meta.LNN_original_name, LNN_meta.LNN_file_type, LNN_meta.LNN_file_size, LNN_chunks.length]
+    'INSERT INTO LNN_kb_files (LNN_filename, LNN_original_name, LNN_file_type, LNN_file_size, LNN_chunk_count, LNN_scene) VALUES (?,?,?,?,?,?)',
+    [LNN_meta.LNN_filename, LNN_meta.LNN_original_name, LNN_meta.LNN_file_type, LNN_meta.LNN_file_size, LNN_chunks.length, LNN_sceneVal]
   );
   const LNN_fileId = LNN_result.insertId;
   if (LNN_chunks.length > 0) {
-    const LNN_values = LNN_chunks.map((LNN_c, LNN_i) => [LNN_fileId, LNN_i, LNN_c]);
+    const LNN_values = LNN_chunks.map((LNN_c, LNN_i) => [LNN_fileId, LNN_i, LNN_c, LNN_sceneVal]);
     await LNN_db.query(
-      'INSERT INTO LNN_kb_chunks (LNN_file_id, LNN_chunk_index, LNN_content) VALUES ?',
+      'INSERT INTO LNN_kb_chunks (LNN_file_id, LNN_chunk_index, LNN_content, LNN_scene) VALUES ?',
       [LNN_values]
     );
   }
   return LNN_fileId;
 }
 
-// 文件列表（含块数）
-async function LNN_listFiles() {
+// 文件列表（含块数，按 scene 隔离，默认 food）
+async function LNN_listFiles(LNN_scene) {
   const [LNN_rows] = await LNN_db.query(
-    'SELECT LNN_file_id, LNN_filename, LNN_original_name, LNN_file_type, LNN_file_size, LNN_chunk_count, LNN_created_at FROM LNN_kb_files ORDER BY LNN_file_id DESC'
+    'SELECT LNN_file_id, LNN_filename, LNN_original_name, LNN_file_type, LNN_file_size, LNN_chunk_count, LNN_scene, LNN_created_at FROM LNN_kb_files WHERE LNN_scene = ? ORDER BY LNN_file_id DESC',
+    [LNN_scene || LNN_DEFAULT_SCENE]
   );
   return LNN_rows;
 }
 
-// 删除文件：返回存储文件名供磁盘删除；块由外键级联删除
-async function LNN_deleteFile(LNN_fileId) {
+// 删除文件（按 scene 隔离，默认 food）：返回存储文件名供磁盘删除；块由外键级联删除
+async function LNN_deleteFile(LNN_fileId, LNN_scene) {
   const [LNN_rows] = await LNN_db.query(
-    'SELECT LNN_filename FROM LNN_kb_files WHERE LNN_file_id = ?',
-    [LNN_fileId]
+    'SELECT LNN_filename FROM LNN_kb_files WHERE LNN_file_id = ? AND LNN_scene = ?',
+    [LNN_fileId, LNN_scene || LNN_DEFAULT_SCENE]
   );
   if (LNN_rows.length === 0) return null;
-  await LNN_db.query('DELETE FROM LNN_kb_files WHERE LNN_file_id = ?', [LNN_fileId]);
+  await LNN_db.query('DELETE FROM LNN_kb_files WHERE LNN_file_id = ? AND LNN_scene = ?', [LNN_fileId, LNN_scene || LNN_DEFAULT_SCENE]);
   return LNN_rows[0].LNN_filename;
 }
 
@@ -173,10 +178,13 @@ const LNN_STOPWORDS = new Set([
 ]);
 
 // 关键词检索：中文按 2/3/4 字滑窗 + 整段词加权，虚词过滤，按命中次数×词重打分，取 TopN
-async function LNN_searchChunks(LNN_question, LNN_topN) {
+// 仅在指定 scene（默认 food）的知识块中检索，实现场景隔离
+async function LNN_searchChunks(LNN_question, LNN_topN, LNN_scene) {
   const [LNN_rows] = await LNN_db.query(
     'SELECT c.LNN_chunk_id, c.LNN_file_id, c.LNN_content, f.LNN_original_name ' +
-    'FROM LNN_kb_chunks c LEFT JOIN LNN_kb_files f ON c.LNN_file_id = f.LNN_file_id'
+    'FROM LNN_kb_chunks c LEFT JOIN LNN_kb_files f ON c.LNN_file_id = f.LNN_file_id ' +
+    'WHERE c.LNN_scene = ?',
+    [LNN_scene || LNN_DEFAULT_SCENE]
   );
 
   // 构建检索词表：词 -> 权重（同一词保留最大权重）

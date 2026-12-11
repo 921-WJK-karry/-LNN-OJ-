@@ -18,7 +18,12 @@ async function LNN_loadProblemDetail() {
   const LNN_id = new URLSearchParams(window.location.search).get('id');
 
   if (!LNN_id || !Number.isInteger(Number(LNN_id)) || Number(LNN_id) <= 0) {
-    LNN_renderError('无效的题目 ID，请从题库列表进入');
+    // 未携带或非法的 id：自动跳回题库列表页
+    console.warn('[LNN_detail] 未提供有效的题目 ID，1.5 秒后跳回题库列表');
+    LNN_renderError('无效的题目 ID，正在返回题库列表…');
+    setTimeout(function () {
+      window.location.replace('problems.html');
+    }, 1500);
     return;
   }
 

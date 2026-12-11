@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-11 | 大模型：GLM-5.3-Flash
+  说明：组内分享单文件演示文稿「RAG 知识库问答实战」——自包含 HTML，
+        双击即可放映：→/空格 翻页，← 上一页，F 全屏，底部圆点可点击跳转
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG 知识库问答实战 - 组内分享</title>
+<style>
+  :root{
+    --bg:#f4f9f7; --card:#ffffff; --ink:#22343c; --sub:#5f7a72;
+    --mint:#2fb8a0; --mint-d:#1f8f7c; --sky:#4a90d9; --pink:#f27d9d;
+    --code-bg:#0f2420; --code-ink:#d7f0e8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--bg);font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);overflow:hidden}
+  /* 背景光斑 */
+  body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;pointer-events:none;z-index:0}
+  body::before{width:520px;height:520px;background:#9fe8d8;top:-140px;right:-120px;animation:drift 16s ease-in-out infinite alternate}
+  body::after{width:460px;height:460px;background:#bcd7f5;bottom:-140px;left:-120px;animation:drift 20s ease-in-out infinite alternate-reverse}
+  @keyframes drift{to{transform:translate(60px,40px)}}
+  /* 幻灯片 */
+  .slide{position:absolute;inset:0;display:none;padding:64px 90px;flex-direction:column;justify-content:center;z-index:1}
+  .slide.active{display:flex;animation:fadeUp .5s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+  .kicker{font-size:15px;letter-spacing:3px;color:var(--mint-d);font-weight:bold;margin-bottom:14px}
+  h1{font-size:56px;line-height:1.25}
+  h2{font-size:40px;margin-bottom:26px}
+  .grad{background:linear-gradient(90deg,var(--mint),var(--sky),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  p.lead{font-size:20px;color:var(--sub);line-height:1.8}
+  .card{background:var(--card);border-radius:18px;padding:24px 28px;box-shadow:0 8px 26px rgba(47,184,160,.12);border:1px solid #e4f1ec}
+  .grid{display:grid;gap:20px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}
+  .tag{display:inline-block;background:#e2f6ef;color:var(--mint-d);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:bold;margin:0 6px 6px 0}
+  ul.big{font-size:19px;line-height:2;padding-left:24px}
+  .num{font-size:44px;font-weight:800;color:var(--mint);opacity:.85}
+  /* 流程图 */
+  .flow{display:flex;align-items:stretch;gap:0;margin:26px 0}
+  .step{flex:1;background:var(--card);border-radius:14px;padding:18px 12px;text-align:center;box-shadow:0 6px 18px rgba(47,184,160,.12);position:relative;border-top:4px solid var(--mint)}
+  .step .ic{font-size:30px}
+  .step b{display:block;font-size:16px;margin:8px 0 4px}
+  .step span{font-size:12.5px;color:var(--sub);line-height:1.5;display:block}
+  .arrow{align-self:center;font-size:24px;color:var(--mint-d);padding:0 8px;font-weight:bold}
+  .step.alt{border-top-color:var(--sky)}
+  .step.warn{border-top-color:var(--pink)}
+  /* 代码块 */
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:22px 26px;font-family:Consolas,"Courier New",monospace;font-size:15.5px;line-height:1.75;overflow:auto}
+  pre .c{color:#7ba99d}pre .k{color:#8ad8c0}pre .s{color:#f5c97b}pre .m{color:#9fc5f8}
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(47,184,160,.10)}
+  th{background:linear-gradient(90deg,var(--mint),var(--sky));color:#fff;font-size:16px;padding:12px;text-align:left}
+  td{padding:11px 12px;border-bottom:1px solid #eaf4f0;font-size:15px;line-height:1.55}
+  tr:last-child td{border-bottom:none}
+  .ok{color:#1f8f4d;font-weight:bold}.bad{color:#c04a6b;font-weight:bold}
+  /* 导航 */
+  .nav{position:fixed;bottom:26px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:14px;z-index:10}
+  .dots{display:flex;gap:8px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#c9ded7;cursor:pointer;transition:.25s}
+  .dot.on{background:var(--mint);transform:scale(1.35)}
+  .pageno{position:fixed;top:24px;right:36px;font-size:14px;color:var(--sub);z-index:10}
+  .btn{background:var(--card);border:1px solid #d5e8e0;border-radius:999px;padding:6px 16px;cursor:pointer;font-size:14px;color:var(--mint-d)}
+  .btn:hover{background:#e2f6ef}
+  .demo-bar{background:linear-gradient(90deg,#e2f6ef,#e8f0fb);border-radius:12px;padding:12px 20px;font-size:15px;color:var(--mint-d);font-weight:bold;margin-top:18px}
+  .small{font-size:13px;color:var(--sub)}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+
+<!-- 1 封面 -->
+<section class="slide active center" data-title="封面">
+  <div style="height:120px"></div>
+  <div class="kicker">高级网页设计 I · 组内分享</div>
+  <h1 class="grad">RAG 知识库问答实战</h1>
+  <h1 style="font-size:34px;margin-top:10px">—— 让大模型读懂你上传的文档</h1>
+  <p class="lead" style="margin-top:26px">免费大模型 API 调研与网页 Demo 实战分享主题</p>
+  <p class="lead">李南诺 · 24002120324 · 全栈项目 LNN-OJ 真实落地案例</p>
+  <p class="small" style="margin-top:40px">按 → 或 空格 开始 · F 全屏</p>
+</section>
+
+<!-- 2 问题引入 -->
+<section class="slide" data-title="问题引入">
+  <div class="kicker">01 · 为什么需要 RAG</div>
+  <h2>直接问大模型，<span class="grad">它不知道你的私有知识</span></h2>
+  <div class="grid g2">
+    <div class="card">
+      <div class="num">痛点 1</div>
+      <ul class="big">
+        <li>问「我们店会员打几折？」——模型<b>不知道</b>你的业务数据</li>
+        <li>问它不知道的，它可能<b>一本正经地编造</b>（幻觉）</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="num">RAG 解法</div>
+      <ul class="big">
+        <li><b>R</b>etrieval 检索：先从你的文档里<b>找出相关片段</b></li>
+        <li><b>A</b>ugmented 增强：把片段<b>塞进提示词</b></li>
+        <li><b>G</b>eneration 生成：让模型<b>只依据片段回答</b></li>
+      </ul>
+    </div>
+  </div>
+  <div class="demo-bar">一句话：把「闭卷考试」变成「开卷考试」——先查资料，再答题，还能注明出处</div>
+</section>
+
+<!-- 3 总体流程 -->
+<section class="slide" data-title="总体流程">
+  <div class="kicker">02 · 全流程一图看懂</div>
+  <h2>两条链路：<span class="grad">离线入库</span> + <span class="grad">在线问答</span></h2>
+  <p class="lead" style="margin-bottom:4px">离线：文档 → 变成可检索的小块</p>
+  <div class="flow">
+    <div class="step"><span class="ic">📄</span><b>上传文件</b><span>docx / pdf / txt / ppt<br>10MB 限制 + 类型校验</span></div>
+    <div class="arrow">→</div>
+    <div class="step"><span class="ic">🔍</span><b>文本解析</b><span>docx/pptx 解 XML<br>pdf 解析器提取文字</span></div>
+    <div class="arrow">→</div>
+    <div class="step alt"><span class="ic">✂️</span><b>切分入库</b><span>按段落合并约 300 字/块<br>存 MySQL 文本块表</span></div>
+  </div>
+  <p class="lead" style="margin-bottom:4px">在线：问题 → 找片段 → 生成</p>
+  <div class="flow">
+    <div class="step"><span class="ic">❓</span><b>用户提问</b><span>「便宜坊什么时候开业？」</span></div>
+    <div class="arrow">→</div>
+    <div class="step alt"><span class="ic">🎯</span><b>检索 Top4</b><span>关键词加权打分<br>取最相关的 4 个片段</span></div>
+    <div class="arrow">→</div>
+    <div class="step alt"><span class="ic">🧩</span><b>拼提示词</b><span>system 规则 + 片段 + 问题</span></div>
+    <div class="arrow">→</div>
+    <div class="step warn"><span class="ic">✅</span><b>生成+溯源</b><span>DeepSeek-V4-Flash 作答<br>气泡标注 📎 来源文件</span></div>
+  </div>
+</section>
+
+<!-- 4 上传与解析 -->
+<section class="slide" data-title="上传与解析">
+  <div class="kicker">03 · 实现拆解</div>
+  <h2>上传模块：<span class="grad">别相信任何用户输入</span></h2>
+  <div class="grid g2">
+    <div class="card"><ul class="big">
+      <li>multer 接收 multipart，白名单后缀：<b>doc/docx/ppt/pptx/pdf/txt/md</b></li>
+      <li>大小限制 10MB，超限返回统一格式 <b>{code:1,msg:"文件过大"}</b></li>
+      <li>中文文件名乱码修复（busboy 按 Latin1 解码，需还原 UTF-8）</li>
+    </ul></div>
+    <div class="card"><ul class="big">
+      <li><b>魔数校验</b>：不只看后缀名——读文件头字节<br>JPEG=<span class="small">FF D8 FF</span> PNG=<span class="small">89 50 4E 47</span></li>
+      <li>真实案例：用户上传 57 字节的 <b>JSON 文本改名 .jpg</b>，后缀校验拦不住，魔数校验直接拒绝 ✅</li>
+    </ul></div>
+  </div>
+  <pre><span class="c">// 服务端魔数校验：内容与类型不符的文件本地直接拒绝</span>
+<span class="k">function</span> <span class="m">LNN_isValidImage</span>(buf){ <span class="c">// 同理可校验文档类型</span>
+  <span class="k">return</span> buf[0]===0xFF&&buf[1]===0xD8   <span class="c">// JPEG</span>
+      || buf[0]===0x89&&buf[1]===0x50   <span class="c">// PNG</span>;
+}</pre>
+</section>
+
+<!-- 5 切分与检索 -->
+<section class="slide" data-title="切分与检索">
+  <div class="kicker">03 · 实现拆解</div>
+  <h2>检索质量 = <span class="grad">回答质量</span>（作业版朴素检索够用）</h2>
+  <div class="grid g2">
+    <div class="card"><b style="font-size:18px">切分策略</b>
+      <ul class="big"><li>按段落切，短段合并至<b>约 300 字/块</b></li><li>太碎→语义断裂；太长→提示词爆炸、噪声多</li></ul></div>
+    <div class="card"><b style="font-size:18px">关键词加权检索</b>
+      <ul class="big"><li>2/3/4 字滑窗切词，<b>词越长权重越高</b></li><li>整段完整词命中 → 大幅加分</li></ul></div>
+  </div>
+  <div class="demo-bar">关键修复：中文虚词停用表——「什么/时候/可以」曾命中所有文档，把真正相关的块挤出 Top4，导致「识别不出来」；过滤后命中率大幅提升</div>
+</section>
+
+<!-- 6 拼提示词 -->
+<section class="slide" data-title="拼提示词">
+  <div class="kicker">03 · 实现拆解</div>
+  <h2>提示词组装：<span class="grad">规则先行，片段为据</span></h2>
+  <pre><span class="c">// system：角色 + 三条硬规则</span>
+<span class="s">"你是「准点天气」的智能气象助手「点点」。
+规则：1. 只依据【知识库检索内容】回答，必须有依据；
+      2. 检索内容没有的，直接回复引导话术，不得编造；
+      3. 中文回答，150 字内，语气亲切。"</span>
+
+<span class="c">// user：【知识库检索内容】+ 片段（标注来源文件）+【用户问题】</span>
+【片段1 · 来源：气象科普与生活指数.txt】……
+【用户问题】天气预警的红色代表什么？</pre>
+  <div class="demo-bar">控制台完整输出发送/接收数据留证：[LNN_wx RAG] ===== 发送给大模型的数据 / 大模型返回的数据 =====</div>
+</section>
+
+<!-- 7 真实测试 -->
+<section class="slide" data-title="真实测试">
+  <div class="kicker">04 · 实测效果</div>
+  <h2>修复检索后：<span class="grad">5 个问题全绿</span></h2>
+  <table>
+    <tr><th>测试问题</th><th>预期</th><th>实测结果</th></tr>
+    <tr><td>便宜坊是什么时候开业的</td><td>该答</td><td class="ok">✅ 永乐十四年（1416 年），来源：北京烤鸭.docx</td></tr>
+    <tr><td>挂炉和焖炉有什么区别</td><td>该答</td><td class="ok">✅ 两大流派对比 + 口感差异</td></tr>
+    <tr><td>天气预警的红色代表什么</td><td>该答</td><td class="ok">✅ 最高特别严重级 + 避险提示，双文件来源</td></tr>
+    <tr><td>帮我写一篇人工智能作文</td><td>该拒</td><td class="ok">✅ 礼貌拒答 + 引导人工咨询</td></tr>
+    <tr><td>今天股市行情怎么样</td><td>该拒</td><td class="ok">✅「知识库中暂时没有相关内容」不编造</td></tr>
+  </table>
+  <p class="small" style="margin-top:14px">拒答的关键：system 规则第 2 条给了固定引导话术——模型照抄即可，拒绝行为 100% 确定</p>
+</section>
+
+<!-- 8 进阶设计 -->
+<section class="slide" data-title="进阶设计">
+  <div class="kicker">05 · 工程化加分项</div>
+  <h2>从 Demo 到小系统：<span class="grad">三个工程化设计</span></h2>
+  <div class="grid g3">
+    <div class="card"><div class="num">1</div><b>场景隔离</b><p class="lead" style="font-size:15px">kb 表加 LNN_scene 列：美食（food）/ 天气（weather）共用一套解析检索，两套页面互不干扰</p></div>
+    <div class="card"><div class="num">2</div><b>主备降级</b><p class="lead" style="font-size:15px">硅基流动主 + 七牛备用，主服务 429/异常自动切换——演示中真实生效过一次</p></div>
+    <div class="card"><div class="num">3</div><b>会话持久化</b><p class="lead" style="font-size:15px">准点天气页支持多会话管理：新建/重命名/删除/历史加载，问答落库可回溯</p></div>
+  </div>
+  <div class="demo-bar">Key 全程只在服务端 .env：前端只传 provider 名称，F12 里永远看不到密钥</div>
+</section>
+
+<!-- 9 现场演示 -->
+<section class="slide" data-title="现场演示">
+  <div class="kicker">06 · Demo 时间</div>
+  <h2>现场演示清单<span class="grad">（跟着问就有效果）</span></h2>
+  <div class="grid g2">
+    <div class="card"><b>📚 知识库 kb.html</b>
+      <ul class="big" style="font-size:16px">
+        <li>问：便宜坊什么时候开业？</li>
+        <li>问：挂炉焖炉区别？</li>
+        <li>问：帮我写篇作文（看拒答）</li>
+        <li>展示 📎 来源标注</li>
+      </ul></div>
+    <div class="card"><b>⛅ 准点天气 weather.html</b>
+      <ul class="big" style="font-size:16px">
+        <li>问：天气预警红色代表什么？</li>
+        <li>问：洗车指数怎么算？</li>
+        <li>演示会话新建/切换/重命名</li>
+        <li>演示上传文件→解析状态</li>
+      </ul></div>
+  </div>
+  <div class="demo-bar">演示地址：http://localhost:8324/kb.html · http://localhost:8324/weather.html （服务端控制台同步输出发送给大模型的数据）</div>
+</section>
+
+<!-- 10 总结 -->
+<section class="slide" data-title="总结">
+  <div class="kicker">07 · 总结</div>
+  <h2>RAG 三要素 + <span class="grad">一条最重要的经验</span></h2>
+  <div class="grid g3">
+    <div class="card"><b>📚 知识入库</b><p class="lead" style="font-size:15px">解析干净、切分合理（300 字/块）</p></div>
+    <div class="card"><b>🎯 检索够准</b><p class="lead" style="font-size:15px">停用词过滤 + 词长加权，Top-K 相关才有好答案</p></div>
+    <div class="card"><b>🧩 约束够硬</b><p class="lead" style="font-size:15px">白名单规则 + 固定拒答话术 + 来源标注</p></div>
+  </div>
+  <h2 style="margin-top:30px;font-size:28px" class="center grad">「检索质量决定回答质量——先修检索，再怪模型」</h2>
+</section>
+
+<!-- 11 谢谢 -->
+<section class="slide active" style="text-align:center" data-title="谢谢">
+  <h1 class="grad" style="font-size:72px">谢谢观看</h1>
+  <p class="lead" style="margin-top:20px">RAG：让大模型开卷考试，还能注明出处</p>
+  <p class="small" style="margin-top:36px">李南诺 24002120324 · 欢迎现场体验 Demo</p>
+</section>
+
+<div class="pageno" id="pageno">1 / 11</div>
+<div class="nav">
+  <button class="btn" onclick="go(-1)">← 上一页</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn" onclick="go(1)">下一页 →</button>
+</div>
+
+<script>
+  var LNN_slides=[].slice.call(document.querySelectorAll('.slide'));
+  var LNN_i=0;
+  var LNN_dots=document.getElementById('dots');
+  LNN_slides.forEach(function(s,idx){
+    var d=document.createElement('div');d.className='dot'+(idx===0?' on':'');
+    d.title=s.getAttribute('data-title')||('第'+(idx+1)+'页');
+    d.onclick=function(){LNN_show(idx)};
+    LNN_dots.appendChild(d);
+  });
+  function LNN_show(n){
+    if(n<0||n>=LNN_slides.length)return;
+    LNN_slides[LNN_i].classList.remove('active');
+    LNN_i=n;
+    LNN_slides[LNN_i].classList.add('active');
+    [].forEach.call(LNN_dots.children,function(d,k){d.classList.toggle('on',k===LNN_i)});
+    document.getElementById('pageno').textContent=(LNN_i+1)+' / '+LNN_slides.length;
+    if(window.console)console.log('[LNN_share] 切换到第'+(LNN_i+1)+'页：'+(LNN_slides[LNN_i].getAttribute('data-title')||''));
+  }
+  function go(d){LNN_show(LNN_i+d)}
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight',' ','Enter','PageDown'].indexOf(e.key)>=0){e.preventDefault();go(1)}
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>=0){e.preventDefault();go(-1)}
+    else if(e.key==='f'||e.key==='F'||e.key==='F11'){e.preventDefault();
+      if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}
+    else if(e.key==='Home')LNN_show(0);
+    else if(e.key==='End')LNN_show(LNN_slides.length-1);
+  });
+</script>
+</body>
+</html>

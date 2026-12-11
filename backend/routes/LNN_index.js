@@ -36,6 +36,12 @@ LNN_router.use('/kb', require('./LNN_kb'));
 // 语音识别路由（ASR）
 LNN_router.use('/asr', require('./LNN_asr'));
 
+// 准点天气路由（weather 场景 RAG）
+LNN_router.use('/weather', require('./LNN_weather'));
+
+// AI 旅行规划师路由（智谱 GLM 服务商）
+LNN_router.use('/travel', require('./LNN_travel'));
+
 // 后续模块路由在此追加，例如：
 // LNN_router.use('/users', require('./LNN_users'));
 

@@ -177,3 +177,104 @@ CREATE TABLE IF NOT EXISTS LNN_kb_chunks (
 在新机器上重建数据库时：先执行上方建表 SQL，再启动服务后依次调用
 POST http://localhost:8324/api/kb/upload（multipart，file 字段）上传 knowledge_base/ 下 4 个文件，
 即可完整重建等价的业务数据（分块内容与本次完全一致）。
+
+
+## 2026-11-25 准点天气（weather 场景隔离）改表
+
+用途：知识库扩展「准点天气」App 场景，与美食场景按 LNN_scene 字段隔离，同一套表复用。
+
+```sql
+ALTER TABLE LNN_kb_files ADD COLUMN LNN_scene VARCHAR(20) NOT NULL DEFAULT 'food' COMMENT '业务场景：food=美食 weather=天气';
+ALTER TABLE LNN_kb_chunks ADD COLUMN LNN_scene VARCHAR(20) NOT NULL DEFAULT 'food' COMMENT '业务场景：food=美食 weather=天气';
+```
+
+执行结果：两表均新增 LNN_scene 列；存量美食数据保持默认 'food'，现有 /api/kb/* 行为完全不变。
+
+
+## 2026-11-25 准点天气知识库种子数据（scene=weather）
+
+种子数据通过临时 Node 脚本调用 models/LNN_kb.js 的 LNN_extractText → LNN_splitChunks → LNN_saveFile（scene='weather'）真实解析入库，
+与 /api/kb/upload 上传流程完全等价，非手工 INSERT。项目根目录 knowledge_base/ 下新增 2 个知识文件：
+
+```text
+1. 准点天气产品说明.txt（2456B，1541 字，8 块）
+2. 气象科普与生活指数.txt（2744B，1813 字，9 块）
+```
+
+等价入库 SQL（模型层实际执行语句，参数化写入）：
+
+```sql
+INSERT INTO LNN_kb_files (LNN_filename, LNN_original_name, LNN_file_type, LNN_file_size, LNN_chunk_count, LNN_scene)
+VALUES ('准点天气产品说明.txt', '准点天气产品说明.txt', 'txt', 2456, 8, 'weather'),
+       ('气象科普与生活指数.txt', '气象科普与生活指数.txt', 'txt', 2744, 9, 'weather');
+
+INSERT INTO LNN_kb_chunks (LNN_file_id, LNN_chunk_index, LNN_content, LNN_scene)
+VALUES (?, 0, '第一块文本…', 'weather'), ...;
+```
+
+执行结果：LNN_kb_files weather 场景 2 条（file_id=16、17），LNN_kb_chunks weather 场景 17 条。
+在新机器上重建：先执行上方建表与改表 SQL，再启动服务调用
+POST http://localhost:8324/api/weather/upload（multipart，file 字段）上传 knowledge_base/ 下 2 个天气文件即可。
+
+## 2026-11-30 准点天气会话功能建表（多轮对话持久化）
+
+用途：weather.html 气象问答支持多会话管理与历史消息持久化（会话列表 / 重命名 / 删除 / 历史回看）。
+
+```sql
+CREATE TABLE IF NOT EXISTS LNN_wx_sessions (
+  LNN_session_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_title VARCHAR(100) NOT NULL COMMENT '会话标题',
+  LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='准点天气问答会话表';
+
+CREATE TABLE IF NOT EXISTS LNN_wx_messages (
+  LNN_message_id INT AUTO_INCREMENT PRIMARY KEY,
+  LNN_session_id INT NOT NULL COMMENT '所属会话 ID',
+  LNN_role ENUM('user','assistant') NOT NULL COMMENT '角色：user=用户 assistant=AI',
+  LNN_content MEDIUMTEXT NOT NULL COMMENT '消息内容',
+  LNN_sources VARCHAR(500) DEFAULT '' COMMENT 'RAG 来源文件名（逗号拼接）',
+  LNN_model VARCHAR(100) DEFAULT '' COMMENT '生成回复的大模型名',
+  LNN_created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  CONSTRAINT LNN_fk_wxmsg_session FOREIGN KEY (LNN_session_id)
+    REFERENCES LNN_wx_sessions(LNN_session_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='准点天气问答消息表';
+```
+
+测试数据（8 个会话 + 20 条消息，覆盖天气预警级别 / 会员特权 / 洗车指数 / 降水概率 / 穿衣指数 / 紫外线 / 空气质量 / 台风避险等真实业务主题；会话 1、2 各 4 条 2 轮问答，会话 3~8 各 1 轮）：
+
+```sql
+INSERT INTO LNN_wx_sessions (LNN_title, LNN_created_at) VALUES
+  ('天气预警级别咨询', '2026-11-28 09:10:00'),
+  ('会员特权与功能咨询', '2026-11-28 15:40:00'),
+  ('洗车指数怎么看', '2026-11-29 08:20:00'),
+  ('降水概率是什么意思', '2026-11-29 10:05:00'),
+  ('穿衣指数推荐', '2026-11-29 14:30:00'),
+  ('紫外线防护咨询', '2026-11-29 18:00:00'),
+  ('空气质量与晨练建议', '2026-11-30 07:50:00'),
+  ('台风预警避险指南', '2026-11-30 09:15:00');
+
+INSERT INTO LNN_wx_messages (LNN_session_id, LNN_role, LNN_content, LNN_sources, LNN_model, LNN_created_at) VALUES
+  (1, 'user', '天气预警的红色代表什么？', '', '', '2026-11-28 09:10:05'),
+  (1, 'assistant', '红色预警是**最高级别**的天气预警，表示灾害性天气特别严重…\n- 停止户外作业与活动\n- 转移危险地带居民\n- 相关部门启动应急响应', '气象科普与生活指数.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-28 09:10:18'),
+  (1, 'user', '那橙色和黄色预警呢？级别怎么排的？', '', '', '2026-11-28 09:11:02'),
+  (1, 'assistant', '预警级别从高到低分为四级：`红色 > 橙色 > 黄色 > 蓝色`…', '气象科普与生活指数.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-28 09:11:15'),
+  (2, 'user', '准点天气会员有什么特权？', '', '', '2026-11-28 15:40:10'),
+  (2, 'assistant', '准点天气会员享有以下**四大特权**：免广告 / 15 天降雨趋势 / 小组件主题 / 极端天气免费短信提醒…', '准点天气产品说明.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-28 15:40:22'),
+  (2, 'user', '短信提醒怎么开通？收费吗？', '', '', '2026-11-28 15:41:05'),
+  (2, 'assistant', '短信提醒是**会员专属免费功能**：进入「我的 → 预警提醒」开启短信通知…', '准点天气产品说明.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-28 15:41:18'),
+  (3, 'user', '洗车指数怎么算的？', '', '', '2026-11-29 08:20:06'),
+  (3, 'assistant', '洗车指数综合**未来三天降水概率、风力与扬尘**情况计算：适宜 / 一般 / 不适宜…', '气象科普与生活指数.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-29 08:20:19'),
+  (4, 'user', '降水概率是什么意思？', '', '', '2026-11-29 10:05:08'),
+  (4, 'assistant', '降水概率指**预报区域内降雨发生可能性**的百分比：70% 表示 10 次约 7 次降雨…', '气象科普与生活指数.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-29 10:05:21'),
+  (5, 'user', '今天穿什么合适？穿衣指数是什么？', '', '', '2026-11-29 14:30:09'),
+  (5, 'assistant', '穿衣指数根据**体感温度**推荐着装：寒冷≤4°C 羽绒服 / 舒适夹克 / 偏热短袖…', '气象科普与生活指数.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-29 14:30:23'),
+  (6, 'user', '紫外线指数多少需要防晒？', '', '', '2026-11-29 18:00:07'),
+  (6, 'assistant', '紫外线指数达 **3 级（中等）及以上**建议防晒：3~4 涂 SPF15+；5~6 避免 10~14 时户外…', '气象科普与生活指数.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-29 18:00:20'),
+  (7, 'user', '空气质量差还能晨练吗？', '', '', '2026-11-30 07:50:05'),
+  (7, 'assistant', 'AQI 优/良可正常晨练；轻度污染敏感人群减少户外；中重度改室内锻炼…', '准点天气产品说明.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-30 07:50:18'),
+  (8, 'user', '台风来了该怎么避险？', '', '', '2026-11-30 09:15:06'),
+  (8, 'assistant', '台风避险要点：关注预警颜色等级 / 加固门窗 / 远离广告牌积水 / 备好手电饮用水…', '气象科普与生活指数.txt,准点天气产品说明.txt', 'deepseek-ai/DeepSeek-V4-Flash', '2026-11-30 09:15:20');
+```
+
+执行结果（临时 mysql2 脚本，用完即删）：LNN_wx_sessions=8 条、LNN_wx_messages=20 条，外键 ON DELETE CASCADE 生效。
+（上表 assistant 消息正文在库内为完整 Markdown 全文，此处文档节选展示）

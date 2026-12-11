@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<!--
+  姓名：李南诺 | 学号：24002120324
+  时间：2026-12-11 | 大模型：GLM-5.3-Flash
+  说明：免费大模型 API 调研与网页 Demo 实战 · 组内分享幻灯片
+-->
+<html lang="zh-CN" data-theme="tokyo-night">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-content-type" content="presentation" />
+<meta name="x-presentation-version" content="1.0" />
+<meta name="x-presentation-indicator" content="deck-stage .slide" />
+<title>免费大模型 API 调研与网页 Demo 实战</title>
+<link rel="stylesheet" href="./_shared/fonts.css">
+<link rel="stylesheet" href="./_shared/base.css">
+<link id="theme-link" rel="stylesheet" href="./_shared/themes/tokyo-night.css">
+<link rel="stylesheet" href="./_shared/animations/animations.css">
+<link rel="stylesheet" href="./_shared/decorations.css">
+<link rel="stylesheet" href="./_shared/hljs/hljs-tokyo-night-dark.min.css">
+<style>
+/* ---------- cover ---------- */
+.cover-bg{position:absolute;inset:0;overflow:hidden}
+.cover-bg .placeholder{width:100%;height:100%;background:
+  radial-gradient(80% 60% at 28% 38%,rgba(122,162,247,.22),transparent 70%),
+  radial-gradient(70% 52% at 78% 62%,rgba(187,154,247,.18),transparent 70%),
+  linear-gradient(135deg,#16161e,#1a1b26 60%,#1f2237)}
+.cover-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,27,38,.15) 0%,rgba(22,22,30,.6) 100%)}
+.cover-content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:56px 96px}
+.cover-content .h1{color:var(--text-1);font-size:76px;font-weight:900;line-height:1.12;letter-spacing:-.02em;margin:0}
+.cover-content .lede{color:var(--text-2);font-size:24px;margin:22px 0 0;max-width:56ch}
+
+/* ---------- table ---------- */
+.t{width:100%;border-collapse:collapse;font-size:14.5px}
+.t th,.t td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.t th{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);font-weight:600}
+.t tr:last-child td{border-bottom:none}
+.t td.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--font-mono);font-size:13px;color:var(--accent-3)}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border);margin-top:8px}
+.tag-good{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent);border-color:color-mix(in srgb,var(--good) 35%,transparent)}
+.tag-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.tag-dim{color:var(--text-3);background:var(--surface-2)}
+
+/* ---------- alert ---------- */
+.alert-box{border-left:4px solid var(--bad);border-radius:var(--radius);padding:22px 26px;background:var(--surface);position:relative}
+.alert-box::before{content:'';position:absolute;top:16px;right:20px;width:12px;height:12px;background:var(--bad);border-radius:50%;box-shadow:0 0 0 5px color-mix(in srgb,var(--bad) 18%,transparent)}
+.alert-box.danger{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--surface))}
+.alert-box.danger::before{background:var(--bad);box-shadow:0 0 0 5px color-mix(in srgb,var(--bad) 18%,transparent)}
+.alert-box.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 6%,var(--surface))}
+.alert-box.warn::before{background:var(--warn);box-shadow:0 0 0 5px color-mix(in srgb,var(--warn) 18%,transparent)}
+.alert-box.info{border-color:var(--accent-3);background:color-mix(in srgb,var(--accent-3) 6%,var(--surface))}
+.alert-box.info::before{background:var(--accent-3);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent-3) 18%,transparent)}
+.alert-box h3{font-size:21px;font-weight:800;margin:0 0 8px;color:var(--text-1)}
+.alert-box p{font-size:14.5px;line-height:1.65;color:var(--text-2);margin:0}
+
+/* ---------- code ---------- */
+.codegrid{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:stretch}
+pre.card{padding:22px 26px;margin:0;overflow:hidden}
+pre.card code{font-family:var(--font-mono);font-size:14px;line-height:1.7;color:var(--text-2);white-space:pre}
+pre.card .fname{font-family:var(--font-mono);font-size:12px;color:var(--text-3);letter-spacing:.08em;margin-bottom:10px}
+
+/* ---------- arch ---------- */
+.arch{margin-top:24px;display:flex;flex-direction:column;gap:8px}
+.arch .tier{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:stretch}
+.arch .tname{display:flex;align-items:center;justify-content:center;background:var(--surface-2);border-radius:var(--radius);padding:14px;font-weight:600;font-size:13px;color:var(--text-2);text-transform:uppercase;letter-spacing:.08em;text-align:center;line-height:1.5}
+.arch .cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.arch .cell{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 14px;text-align:center;box-shadow:var(--shadow)}
+.arch .cell .ic{font-size:22px}
+.arch .cell h4{font-size:13.5px;margin:4px 0 2px;color:var(--text-1)}
+.arch .cell p{font-size:11.5px;color:var(--text-3);margin:0;line-height:1.45}
+.arch .tier.hl .cell{border-top:3px solid var(--accent)}
+.arch-arrow{text-align:center;color:var(--text-3);font-size:13px;font-family:var(--font-mono);line-height:1.2}
+.arch-arrow b{color:var(--accent);font-weight:600}
+
+/* ---------- macaron (dark-adapted) ---------- */
+.macaron-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.macaron-card{border-radius:var(--radius);padding:20px 22px;position:relative;border:1px solid var(--border);box-shadow:var(--shadow)}
+.macaron-card.soft-purple{background:color-mix(in srgb,var(--accent-2) 13%,var(--surface))}
+.macaron-card.soft-pink{background:color-mix(in srgb,var(--bad) 11%,var(--surface))}
+.macaron-card.soft-blue{background:color-mix(in srgb,var(--accent) 13%,var(--surface))}
+.macaron-card.soft-green{background:color-mix(in srgb,var(--good) 11%,var(--surface))}
+.macaron-card.soft-orange{background:color-mix(in srgb,var(--warn) 11%,var(--surface))}
+.macaron-card .label{font-family:var(--font-mono);font-size:12px;color:var(--text-3);margin-bottom:8px}
+.macaron-card .main{font-size:22px;font-weight:700;color:var(--text-1);margin-bottom:6px}
+.macaron-card .desc{font-size:13.5px;color:var(--text-2);line-height:1.5}
+.macaron-card .url{margin-top:10px;font-family:var(--font-mono);font-size:11.5px;color:var(--accent-3);opacity:.8}
+
+/* ---------- flow ---------- */
+.flow{display:flex;align-items:stretch;gap:8px;margin-top:32px;max-width:1728px}
+.flow .node{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 10px;text-align:center;box-shadow:var(--shadow)}
+.flow .node .ic{font-size:26px;margin-bottom:4px}
+.flow .node h4{font-size:14px;margin:0 0 4px;color:var(--text-1)}
+.flow .node p{font-size:11.5px;color:var(--text-3);margin:0;line-height:1.4}
+.flow .arr{color:var(--text-3);font-size:22px;flex-shrink:0;align-self:center}
+.flow .node.hl{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent),var(--shadow)}
+</style>
+</head>
+<body data-themes="tokyo-night,dracula,catppuccin-mocha,nord" data-theme-base="./_shared/themes/">
+<deck-stage width="1920" height="1080">
+
+  <!-- ═══ 1. 封面 ═══ -->
+  <section class="slide active deco-orbs" data-deck-label="封面" style="padding:0">
+    <div class="deco-orb"></div><div class="deco-orb"></div><div class="deco-orb"></div>
+    <div class="cover-bg"><div class="placeholder"></div></div>
+    <div class="cover-scrim"></div>
+    <div class="cover-content">
+      <div class="deck-header"><span class="eyebrow">《高级网页设计 I》 · 组内分享</span><span class="eyebrow">LNN-OJ</span></div>
+      <h1 class="h1 anim-blur-in" data-anim="blur-in">
+        免费<span class="gradient-text">大模型 API</span> 调研<br>
+        与网页 <span class="gradient-text">Demo 实战</span>
+      </h1>
+      <p class="lede">基于全栈项目 LNN-OJ 的真实落地案例</p>
+      <div class="deck-footer" style="color:var(--text-3)">
+        <span>李南诺 · 24002120324</span>
+        <span class="slide-number" data-current="1" data-total="18"></span>
+      </div>
+    </div>
+    <div class="notes">大家好，我是李南诺。今天分享的主题是免费大模型 API 的调研，以及它们在我们全栈项目 LNN-OJ 里的真实落地。所有内容都来自这段时间的实际接入和测试记录，不是纸上谈兵。</div>
+  </section>
+
+  <!-- ═══ 2. 议程 ═══ -->
+  <section class="slide" data-deck-label="议程">
+    <p class="kicker">Agenda · 议程</p>
+    <h2 class="h2">今天讲四件事</h2>
+    <div class="grid g2 mt-l anim-stagger-list" data-anim-target>
+      <div class="card card-hover"><div class="row"><div class="h3 dim2" style="width:64px">01</div><div><h4>免费大模型平台调研</h4><p class="dim">三家平台横向对比：免费模型、限流实测、关键发现。</p></div></div></div>
+      <div class="card card-hover"><div class="row"><div class="h3 dim2" style="width:64px">02</div><div><h4>API 调用范式与架构</h4><p class="dim">chat/completions 请求结构、Key 安全、多服务商切换设计。</p></div></div></div>
+      <div class="card card-hover"><div class="row"><div class="h3 dim2" style="width:64px">03</div><div><h4>LNN-OJ Demo 实战</h4><p class="dim">六大 AI 功能现场演示：聊天、客服、RAG、视觉、语音、天气。</p></div></div></div>
+      <div class="card card-hover"><div class="row"><div class="h3 dim2" style="width:64px">04</div><div><h4>踩坑经验与建议</h4><p class="dim">四条真实踩坑实录 + 提示词工程方法，可直接复用。</p></div></div></div>
+    </div>
+    <div class="deck-footer"><span class="dim2">免费大模型 API 调研与网页 Demo 实战</span><span class="slide-number" data-current="2" data-total="18"></span></div>
+    <div class="notes">整体分四部分：先讲免费平台的调研结论，再讲 API 调用的通用范式和架构设计，然后现场演示 LNN-OJ 的六大 AI 功能，最后把踩过的坑和提示词工程的方法总结给大家。</div>
+  </section>
+
+  <!-- ═══ 3. 章节页 01 ═══ -->
+  <section class="slide tc center deco-ambient-purple" data-deck-label="章节 01">
+    <div style="max-width:820px;margin:0 auto">
+      <p class="kicker anim-fade-down" data-anim="fade-down">Section · 01</p>
+      <h1 class="h1 anim-rise-in" data-anim="rise-in" style="font-size:104px">免费大模型<span class="gradient-text">平台调研</span></h1>
+      <div class="divider-accent" style="margin:24px auto"></div>
+      <p class="lede" style="margin:0 auto">先看看免费午餐有哪些：三家平台、五个模型、两条接入路径，以及实测才发现的坑。</p>
+    </div>
+    <div class="deck-footer"><span class="dim2">免费大模型 API 调研与网页 Demo 实战</span><span class="slide-number" data-current="3" data-total="18"></span></div>
+    <div class="notes">第一部分是平台调研。这部分重点讲三个结论：哪家能用、哪家有限流的坑、以及免费模型背后容易被忽略的机制问题。</div>
+  </section>
+
+  <!-- ═══ 4. 为什么要做这次调研 ═══ -->
+  <section class="slide" data-deck-label="为什么要做这次调研">
+    <p class="kicker">Background · 背景</p>
+    <h2 class="h2">为什么要做这次调研</h2>
+    <p class="lede mb-l">不是纸上谈兵——以下全部来自 LNN-OJ 项目的真实接入与测试记录。</p>
+    <ul class="grid g1 anim-stagger-list" style="list-style:none;padding:0;margin:0;gap:16px" data-anim-target>
+      <li class="card card-accent"><h4>① 课程要求：真实调用，拒绝空壳</h4><p class="dim">《高级网页设计 I》要求调用真实的 LLM API，完成业务场景下的 AI 应用，页面必须能跑、接口必须有响应。</p></li>
+      <li class="card card-accent"><h4>② 项目现状：LNN-OJ 已真实落地</h4><p class="dim">个人全栈项目 LNN-OJ 已落地 <b>6 个 AI 功能</b>、接入 <b>2 个平台</b>、共 <b>5 个模型</b>，全部在本机 localhost:8324 真实跑通。</p></li>
+      <li class="card card-accent"><h4>③ 调研目标：三个硬指标</h4><p class="dim"><b>零成本</b>可用、<b>OpenAI 兼容</b>接口（一套代码通吃）、能<b>长期稳定</b>使用——免费但要可靠。</p></li>
+    </ul>
+    <div class="deck-footer"><span class="dim2">Section 01 · 平台调研</span><span class="slide-number" data-current="4" data-total="18"></span></div>
+    <div class="notes">先交代动机：课程要求真实调用，而我的项目 LNN-OJ 已经把 6 个 AI 功能全部跑通了。调研的三个硬指标是零成本、OpenAI 兼容、长期稳定，后面的结论都围绕这三点展开。</div>
+  </section>
+
+  <!-- ═══ 5. 免费平台横向对比 ═══ -->
+  <section class="slide" data-deck-label="免费平台横向对比">
+    <p class="kicker">Comparison · 数据表</p>
+    <h2 class="h2">免费平台横向对比</h2>
+    <div class="card mt-m" style="padding:6px 16px">
+      <table class="t">
+        <thead><tr><th style="width:170px">平台</th><th style="width:230px">接入地址</th><th style="width:560px">免费模型</th><th>实测体验</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>硅基流动 SiliconFlow</b></td>
+            <td class="mono">api.siliconflow.cn/v1</td>
+            <td><span class="mono">DeepSeek-V4-Flash</span>（文本·推理）、<span class="mono">Qwen2.5-7B</span>（文本）、<span class="mono">Qwen3-VL-8B</span>（视觉）、<span class="mono">SenseVoiceSmall</span>（语音）</td>
+            <td>稳定不限流、注册送额度、多模态全家桶<span class="tag tag-good">✅ 首选</span></td>
+          </tr>
+          <tr>
+            <td><b>七牛云</b></td>
+            <td class="mono">api.qnaigc.com/v1</td>
+            <td><span class="mono">conatus-free</span>（文本）</td>
+            <td>OpenAI 兼容，但免费模型有全局限流 <span class="mono">free_campaign_global_limit</span>，频繁 429<span class="tag tag-warn">⚠️ 备用</span></td>
+          </tr>
+          <tr>
+            <td><b>阿里云百炼 / 腾讯 TokenHub</b></td>
+            <td class="mono">—</td>
+            <td>课程文档提及有新人额度</td>
+            <td>时间关系未深度实测<span class="tag tag-dim">➖ 待验证</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 01 · 平台调研</span><span class="slide-number" data-current="5" data-total="18"></span></div>
+    <div class="notes">对比结论一目了然：硅基流动模型最全、体验最稳，是首选；七牛云兼容性好但有全局限流，只能当备用；百炼和 TokenHub 文档提到有新人额度，还没来得及深测。下一页讲三个实测才发现的关键细节。</div>
+  </section>
+
+  <!-- ═══ 6. 关键发现 ═══ -->
+  <section class="slide deco-grid" data-deck-label="关键发现">
+    <p class="kicker">Findings · 关键发现</p>
+    <h2 class="h2">实测才发现的三件事</h2>
+    <div class="alert-box danger anim-fade-up mt-l" data-anim="fade-up">
+      <h3>① 免费模型 429：全局共享限流，不是你的问题</h3>
+      <p>七牛 <span class="mono">conatus-free</span> 返回 <span class="mono">{"code":"free_campaign_global_limit"}</span>——免费模型是<b>全局共享限流</b>，Key 有效也会 429；等待窗口期可自行恢复。</p>
+    </div>
+    <div class="alert-box warn anim-fade-up mt-m" data-anim="fade-up" style="animation-delay:.12s">
+      <h3>② 推理模型的「思考」也吃 token</h3>
+      <p><span class="mono">DeepSeek-V4-Flash</span> 是推理模型，响应含 <span class="mono">reasoning_content</span> 思考过程，思考 token <b>计入 max_tokens</b>；需调大到 <span class="mono">4096</span>，否则回复内容为空。</p>
+    </div>
+    <div class="alert-box info anim-fade-up mt-m" data-anim="fade-up" style="animation-delay:.24s">
+      <h3>③ 七牛 ASR 平台尚不可用：降级兜底</h3>
+      <p>语音模型 <span class="mono">Qwen-Audio-3.0-ASR-Flash</span> 报 <span class="mono">no available channels</span>；语音识别降级用硅基 <span class="mono">SenseVoiceSmall</span> 兜底。</p>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 01 · 平台调研</span><span class="slide-number" data-current="6" data-total="18"></span></div>
+    <div class="notes">三条都是真踩出来的：第一，429 是全局限流不是 Key 失效；第二，推理模型的思考 token 也计入 max_tokens，不给够就得到空回复；第三，七牛的 ASR 通道不可用，最后用硅基的语音模型兜底。这些细节文档里都不会写。</div>
+  </section>
+
+  <!-- ═══ 7. 章节页 02 ═══ -->
+  <section class="slide tc center deco-ambient-purple" data-deck-label="章节 02">
+    <div style="max-width:820px;margin:0 auto">
+      <p class="kicker anim-fade-down" data-anim="fade-down">Section · 02</p>
+      <h1 class="h1 anim-rise-in" data-anim="rise-in" style="font-size:104px">API 调用<span class="gradient-text">范式与架构</span></h1>
+      <div class="divider-accent" style="margin:24px auto"></div>
+      <p class="lede" style="margin:0 auto">一次请求长什么样、Key 放哪里、多服务商怎么一键切换——把范式讲清楚。</p>
+    </div>
+    <div class="deck-footer"><span class="dim2">免费大模型 API 调研与网页 Demo 实战</span><span class="slide-number" data-current="7" data-total="18"></span></div>
+    <div class="notes">第二部分讲范式：先拆解一次 chat/completions 请求的完整结构，再讲为什么 Key 必须放后端，最后是我的多服务商一键切换设计。</div>
+  </section>
+
+  <!-- ═══ 8. chat/completions 请求结构 ═══ -->
+  <section class="slide" data-deck-label="chat/completions 请求结构">
+    <p class="kicker">API 范式 · Request Anatomy</p>
+    <h2 class="h2">chat/completions：一次请求的全部要素</h2>
+    <pre class="card mt-m anim-fade-up" data-anim="fade-up" style="padding:24px 28px"><code class="language-javascript">// POST https://api.siliconflow.cn/v1/chat/completions
+const res = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
+  method: 'POST',
+  headers: {
+    'Authorization': 'Bearer &lt;LNN_SILICONFLOW_API_KEY&gt;',  // Key 只放后端 .env
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    model: 'deepseek-ai/DeepSeek-V4-Flash',
+    max_tokens: 4096,                    // 推理模型的思考 token 也计入
+    messages: [                          // 按顺序追加历史 = 多轮对话
+      { role: 'system',    content: '你是中华美食街客服，只回答菜品问题…' },
+      { role: 'user',      content: '推荐一个不辣的菜' },
+      { role: 'assistant', content: '为您推荐清蒸鲈鱼，清淡鲜嫩…' },
+      { role: 'user',      content: '换个汤呢？' }   // 模型看得到上文
+    ]
+  })
+});
+const data = await res.json();
+console.log(data.choices[0].message.content);</code></pre>
+    <div class="row mt-m anim-stagger-list" data-anim-target style="gap:16px">
+      <div class="card card-soft" style="flex:1"><h4>system</h4><p class="dim" style="font-size:14px">设定人设与约束，模型行为的「宪法」</p></div>
+      <div class="card card-soft" style="flex:1"><h4>user</h4><p class="dim" style="font-size:14px">用户输入，多轮时按顺序追加</p></div>
+      <div class="card card-soft" style="flex:1"><h4>assistant</h4><p class="dim" style="font-size:14px">模型回复，回填后才有上下文记忆</p></div>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 02 · API 范式</span><span class="slide-number" data-current="8" data-total="18"></span></div>
+    <div class="notes">OpenAI 兼容接口的核心就这四样：端点地址、Authorization 头里的 Key、model 名称、messages 数组。三种角色各司其职，多轮对话的本质就是把历史消息按顺序追加进数组再发一遍，没有任何魔法。</div>
+  </section>
+
+  <!-- ═══ 9. 为什么 Key 不能放前端 ═══ -->
+  <section class="slide" data-deck-label="为什么 Key 不能放前端">
+    <p class="kicker">Architecture · Key 安全</p>
+    <h2 class="h2">为什么 Key 不能放前端</h2>
+    <div class="arch anim-stagger-list" data-anim-target>
+      <div class="tier"><div class="tname">浏览器<br>Frontend</div>
+        <div class="cells">
+          <div class="cell"><div class="ic">🖥️</div><h4>原生页面</h4><p>HTML / CSS / JS，无框架</p></div>
+          <div class="cell"><div class="ic">🔍</div><h4>F12 什么都看得见</h4><p>请求、响应、JS 源码全透明</p></div>
+          <div class="cell"><div class="ic">📨</div><h4>fetch /api/ai/chat</h4><p>只传 provider 名称，不传密钥</p></div>
+        </div>
+      </div>
+      <div class="arch-arrow">↓ 只传 provider，不传 Key</div>
+      <div class="tier hl"><div class="tname">Express<br>中间层</div>
+        <div class="cells">
+          <div class="cell"><div class="ic">🔐</div><h4>.env 读 Key</h4><p>环境变量注入 + .gitignore</p></div>
+          <div class="cell"><div class="ic">🧾</div><h4>统一响应格式</h4><p>{ code, msg, data } 全项目一致</p></div>
+          <div class="cell"><div class="ic">🌐</div><h4>cors + /api/ 路由</h4><p>开放跨域，RESTful 前缀</p></div>
+        </div>
+      </div>
+      <div class="arch-arrow">↓ 服务端持 Key 转发 · OpenAI 兼容 /chat/completions</div>
+      <div class="tier"><div class="tname">大模型<br>API</div>
+        <div class="cells">
+          <div class="cell"><div class="ic">🔵</div><h4>硅基流动 · 主力</h4><p class="mono">api.siliconflow.cn/v1</p></div>
+          <div class="cell"><div class="ic">🟣</div><h4>七牛云 · 备用降级</h4><p class="mono">api.qnaigc.com/v1</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 02 · API 范式</span><span class="slide-number" data-current="9" data-total="18"></span></div>
+    <div class="notes">浏览器里的一切在 F12 下都是透明的，Key 放前端等于公开泄露。所以三层架构里 Key 只存在于中间层：Express 从 .env 读取，前端只传 provider 名称。中间层还统一了响应格式和跨域处理，对上对下都是一套契约。</div>
+  </section>
+
+  <!-- ═══ 10. 多服务商一键切换设计 ═══ -->
+  <section class="slide" data-deck-label="多服务商一键切换设计">
+    <p class="kicker">Design · 服务商切换</p>
+    <h2 class="h2">多服务商一键切换：换平台只改 3 个值</h2>
+    <div class="codegrid mt-m anim-fade-up" data-anim="fade-up">
+      <pre class="card"><div class="fname">.env — 按平台分组配置</div><code>LNN_SILICONFLOW_API_KEY=sk-****
+LNN_SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1
+LNN_SILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4-Flash
+
+LNN_QINIU_API_KEY=sk-****
+LNN_QINIU_BASE_URL=https://api.qnaigc.com/v1
+LNN_QINIU_MODEL=conatus-free</code></pre>
+      <pre class="card"><div class="fname">routes/ai.js — 统一走 OpenAI 兼容接口</div><code class="language-javascript">const LNN_PROVIDER_CONFIG = {
+  siliconflow: { apiKey: process.env.LNN_SILICONFLOW_API_KEY,
+                 baseUrl: process.env.LNN_SILICONFLOW_BASE_URL,
+                 model:   process.env.LNN_SILICONFLOW_MODEL },
+  qiniu:       { apiKey: process.env.LNN_QINIU_API_KEY,
+                 baseUrl: process.env.LNN_QINIU_BASE_URL,
+                 model:   process.env.LNN_QINIU_MODEL }
+};
+
+async function LNN_chatCompletion(messages, provider = 'siliconflow') {
+  const cfg = LNN_PROVIDER_CONFIG[provider];
+  // 主服务商异常 → 自动降级到备用 provider
+  ...
+}</code></pre>
+    </div>
+    <div class="alert-box success mt-m anim-fade-up" data-anim="fade-up" style="animation-delay:.15s">
+      <h3>真实案例：演示现场主服务商异常，自动切七牛成功回答</h3>
+      <p>业务代码<b>零改动</b>——每个平台只暴露 API Key / Base URL / Model 三个值，配置表 + 统一函数完成主备降级。</p>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 02 · API 范式</span><span class="slide-number" data-current="10" data-total="18"></span></div>
+    <div class="notes">设计思路：把平台差异压缩到配置表里，每个服务商只留三个值。因为都走 OpenAI 兼容接口，一个 LNN_chatCompletion 函数通吃。有个真实案例：有次演示硅基突然异常，系统自动切到七牛照样回答了问题。</div>
+  </section>
+
+  <!-- ═══ 11. 章节页 03 ═══ -->
+  <section class="slide tc center deco-orbs" data-deck-label="章节 03">
+    <div class="deco-orb"></div><div class="deco-orb"></div><div class="deco-orb"></div>
+    <div style="max-width:860px;margin:0 auto;position:relative;z-index:1">
+      <p class="kicker anim-fade-down" data-anim="fade-down">Section · 03 · 现场演示</p>
+      <h1 class="h1 anim-rise-in" data-anim="rise-in" style="font-size:104px">LNN-OJ <span class="gradient-text">Demo 实战</span></h1>
+      <div class="divider-accent" style="margin:24px auto"></div>
+      <p class="lede" style="margin:0 auto">六大 AI 功能现场演示，全部跑在本机 <b style="color:var(--accent-3)">localhost:8324</b>，欢迎打开电脑跟着点。</p>
+    </div>
+    <div class="deck-footer"><span class="dim2">免费大模型 API 调研与网页 Demo 实战</span><span class="slide-number" data-current="11" data-total="18"></span></div>
+    <div class="notes">第三部分进入现场演示环节。接下来这页是功能总览，然后逐个打开页面给大家看，大家也可以用自己的电脑访问 localhost:8324 跟着操作。</div>
+  </section>
+
+  <!-- ═══ 12. 六大 AI 功能总览 ═══ -->
+  <section class="slide" data-deck-label="六大 AI 功能总览">
+    <p class="kicker">Demo · 功能总览</p>
+    <h2 class="h2">六大 AI 功能总览</h2>
+    <div class="macaron-grid mt-l anim-stagger-list" data-anim-target>
+      <div class="macaron-card soft-blue"><div class="label">ai_chat.html</div><div class="main">💬 AI 聊天</div><div class="desc">多轮上下文记忆 + 服务商下拉即时切换</div><div class="url">http://localhost:8324/ai_chat.html</div></div>
+      <div class="macaron-card soft-green"><div class="label">support.html</div><div class="main">🎧 在线客服</div><div class="desc">主备双服务商自动降级，页面永远可用</div><div class="url">http://localhost:8324/support.html</div></div>
+      <div class="macaron-card soft-purple"><div class="label">kb.html</div><div class="main">📚 知识库 RAG</div><div class="desc">上传文档即可问答，回答标注来源文件</div><div class="url">http://localhost:8324/kb.html</div></div>
+      <div class="macaron-card soft-pink"><div class="label">vision.html</div><div class="main">🖼️ 图像识别</div><div class="desc">Qwen3-VL-8B 看图说话，支持追问</div><div class="url">http://localhost:8324/vision.html</div></div>
+      <div class="macaron-card soft-orange"><div class="label">voice.html</div><div class="main">🎙️ 语音识别</div><div class="desc">录音 / 上传音频转文字，SenseVoice 兜底</div><div class="url">http://localhost:8324/voice.html</div></div>
+      <div class="macaron-card soft-blue"><div class="label">weather.html</div><div class="main">⛅ 准点天气</div><div class="desc">手机 App 风格，RAG 城市数据 + 会话管理</div><div class="url">http://localhost:8324/weather.html</div></div>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 03 · Demo 实战</span><span class="slide-number" data-current="12" data-total="18"></span></div>
+    <div class="notes">六个功能一张图：聊天、客服、RAG 知识库、图像识别、语音识别、准点天气。每个都是独立的 HTML 页面，入口地址都在卡片上。下面以最复杂的 RAG 为例，拆开讲它的工作流程。</div>
+  </section>
+
+  <!-- ═══ 13. RAG 知识库问答流程 ═══ -->
+  <section class="slide" data-deck-label="RAG 知识库问答流程">
+    <p class="kicker">Pipeline · RAG 检索增强</p>
+    <h2 class="h2">RAG 知识库问答流程</h2>
+    <div class="flow anim-stagger-list" data-anim-target>
+      <div class="node"><div class="ic">📤</div><h4>上传文件</h4><p>docx / pdf / txt / ppt</p></div>
+      <div class="arr">→</div>
+      <div class="node"><div class="ic">📄</div><h4>文本解析</h4><p>提取纯文本内容</p></div>
+      <div class="arr">→</div>
+      <div class="node"><div class="ic">✂️</div><h4>切分入库</h4><p>约 300 字 / 片段</p></div>
+      <div class="arr">→</div>
+      <div class="node hl"><div class="ic">🔍</div><h4>加权检索</h4><p>关键词命中 Top4</p></div>
+      <div class="arr">→</div>
+      <div class="node"><div class="ic">🧩</div><h4>拼入提示词</h4><p>作为系统上下文</p></div>
+      <div class="arr">→</div>
+      <div class="node"><div class="ic">🤖</div><h4>大模型生成</h4><p>基于资料回答</p></div>
+      <div class="arr">→</div>
+      <div class="node"><div class="ic">📎</div><h4>来源标注</h4><p>回答附来源文件</p></div>
+    </div>
+    <div class="grid g3 mt-l anim-stagger-list" data-anim-target>
+      <div class="card card-accent"><h4>🔤 停用词表</h4><p class="dim" style="font-size:14px">过滤「的、了、是」等虚词，降低噪声干扰，检索更聚焦。</p></div>
+      <div class="card card-accent"><h4>📏 词长加权</h4><p class="dim" style="font-size:14px">2 / 3 / 4 字词按长度加权计分，命中率显著提升。</p></div>
+      <div class="card card-accent"><h4>🧾 服务端留证</h4><p class="dim" style="font-size:14px">控制台输出发送 / 接收数据，方便调试与演示举证。</p></div>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 03 · Demo 实战</span><span class="slide-number" data-current="13" data-total="18"></span></div>
+    <div class="notes">RAG 七步走：上传、解析、切分入库、检索 Top4、拼提示词、生成、标注来源。重点讲两个优化：停用词表过滤虚词，2/3/4 字词长加权计分，这两招让命中率明显提升；服务端控制台还会输出发送和接收的数据，现场可以直接看证据。</div>
+  </section>
+
+  <!-- ═══ 14. 章节页 04 ═══ -->
+  <section class="slide tc center deco-ambient-purple" data-deck-label="章节 04">
+    <div style="max-width:820px;margin:0 auto">
+      <p class="kicker anim-fade-down" data-anim="fade-down">Section · 04</p>
+      <h1 class="h1 anim-rise-in" data-anim="rise-in" style="font-size:104px">踩坑经验<span class="gradient-text">与建议</span></h1>
+      <div class="divider-accent" style="margin:24px auto"></div>
+      <p class="lede" style="margin:0 auto">四条真实踩坑实录 + 一套管住模型的方法——都是演示中真发生的事。</p>
+    </div>
+    <div class="deck-footer"><span class="dim2">免费大模型 API 调研与网页 Demo 实战</span><span class="slide-number" data-current="14" data-total="18"></span></div>
+    <div class="notes">最后一部分最实用：四条真实踩坑，每条都给出了解法；再讲提示词工程怎么管住模型。这部分大家可以截图。</div>
+  </section>
+
+  <!-- ═══ 15. 真实踩坑实录 ═══ -->
+  <section class="slide deco-grid" data-deck-label="真实踩坑实录">
+    <p class="kicker">Pitfalls · 踩坑实录</p>
+    <h2 class="h2">四条真实踩坑，四条对应解法</h2>
+    <div class="grid g2 mt-l" style="gap:18px">
+      <div class="alert-box danger anim-fade-up" data-anim="fade-up">
+        <h3>① 免费模型频繁 429</h3>
+        <p>免费额度随时可能撞上全局限流。<br><b>解法：</b>设计主备双服务商<b>自动降级</b>，页面永远可用。</p>
+      </div>
+      <div class="alert-box warn anim-fade-up" data-anim="fade-up" style="animation-delay:.1s">
+        <h3>② JSON 文本改名 .jpg 混进识别接口</h3>
+        <p>后缀可以随便改，内容骗不了魔数。<br><b>解法：</b>服务端<b>文件魔数校验</b>（FF D8 FF / 89 50 4E 47），本地直接拒绝。</p>
+      </div>
+      <div class="alert-box warn anim-fade-up" data-anim="fade-up" style="animation-delay:.2s">
+        <h3>③ 大图识别超 90s 被中断</h3>
+        <p>默认超时太短，视觉模型还在思考就断开。<br><b>解法：</b>超时放宽 <b>180s</b> + 前端友好等待文案。</p>
+      </div>
+      <div class="alert-box info anim-fade-up" data-anim="fade-up" style="animation-delay:.3s">
+        <h3>④ PowerShell 5 传中文 JSON 乱码</h3>
+        <p>测接口时中文直接变问号。<br><b>解法：</b>请求体<b>手动 UTF-8 编码</b>，否则服务端收到乱码。</p>
+      </div>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 04 · 经验与建议</span><span class="slide-number" data-current="15" data-total="18"></span></div>
+    <div class="notes">四条坑四个解法：429 靠主备降级扛住；伪造文件靠魔数校验拦下；大图超时放宽到 180 秒；PowerShell 5 测中文接口要手动 UTF-8 编码。每一条都是演示现场真实发生过的。</div>
+  </section>
+
+  <!-- ═══ 16. 提示词工程 ═══ -->
+  <section class="slide deco-ambient-purple" data-deck-label="提示词工程：如何管住模型">
+    <p class="kicker">Prompt Engineering · 提示词工程</p>
+    <h2 class="h2">提示词工程：如何「管住」模型</h2>
+    <div class="grid g2 mt-l" style="gap:18px">
+      <div class="card card-accent anim-fade-up" data-anim="fade-up"><h4>① 白名单机制</h4><p class="dim">正面列举<b>允许的主题</b>，而非罗列禁止——禁止清单永远列不完。</p></div>
+      <div class="card card-accent anim-fade-up" data-anim="fade-up" style="animation-delay:.1s"><h4>② 封闭数据口径</h4><p class="dim">菜品、价格等答案<b>写死在提示词</b>里，消灭幻觉空间。</p></div>
+      <div class="card card-accent anim-fade-up" data-anim="fade-up" style="animation-delay:.2s"><h4>③ 统一拒绝话术</h4><p class="dim">超出白名单<b>照抄一句话回复</b>，100% 确定、绝不即兴发挥。</p></div>
+      <div class="card card-accent anim-fade-up" data-anim="fade-up" style="animation-delay:.3s"><h4>④ 强指令词</h4><p class="dim">「<b>只 / 不得 / 一律</b>」，把要求钉死在 system 角色里。</p></div>
+    </div>
+    <div class="alert-box success mt-m anim-fade-up" data-anim="fade-up" style="animation-delay:.4s">
+      <h3>🧪 效果验证：「中华美食街客服」5 问测试 3 答 2 拒，全部通过</h3>
+      <p>问菜品答菜品、问价格报写死价格、问无关话题一律拒绝——模型即兴发挥<b>清零</b>。</p>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 04 · 经验与建议</span><span class="slide-number" data-current="16" data-total="18"></span></div>
+    <div class="notes">管住模型四个方法：白名单机制、封闭数据口径、统一拒绝话术、强指令词。用「中华美食街客服」做了 5 问测试——3 个该答的都答对，2 个不该答的都拒绝，即兴发挥清零。这套方法组内同学可以直接套用。</div>
+  </section>
+
+  <!-- ═══ 17. 总结与建议 ═══ -->
+  <section class="slide" data-deck-label="总结与建议">
+    <p class="kicker">Summary · 总结</p>
+    <h2 class="h2">总结与建议</h2>
+    <div class="grid g2 mt-m" style="gap:18px">
+      <div class="card card-hover anim-fade-up" data-anim="fade-up"><h4>🏆 平台选择</h4><p class="dim"><b>首选硅基流动</b>：稳定不限流 + 多模态全家桶；<b>七牛做备用</b>，顺便练出降级设计。</p></div>
+      <div class="card card-hover anim-fade-up" data-anim="fade-up" style="animation-delay:.1s"><h4>🛡️ 降级思维</h4><p class="dim">免费服务天然不可靠，<b>主备自动降级</b>不是加分项，是必需品。</p></div>
+    </div>
+    <p class="kicker mt-m" style="font-size:13px">三条核心经验 · Takeaways</p>
+    <div class="grid g3 mt-s anim-stagger-list" data-anim-target>
+      <div class="card card-accent"><h4>🔑 Key 永远放服务端</h4><p class="dim" style="font-size:14px">.env + .gitignore，前端只传 provider 名称。</p></div>
+      <div class="card card-accent"><h4>🧾 统一响应格式</h4><p class="dim" style="font-size:14px">{ code, msg, data } 贯穿前后端，联调零歧义。</p></div>
+      <div class="card card-accent"><h4>📝 提示词 = 白名单 + 封闭数据</h4><p class="dim" style="font-size:14px">正面列举 + 数据写死，模型就不跑偏。</p></div>
+    </div>
+    <div class="row mt-l" style="justify-content:center;gap:16px">
+      <span class="pill pill-accent" style="font-size:15px;padding:10px 22px">🌐 演示地址 http://localhost:8324/index.html</span>
+      <span class="pill" style="font-size:15px;padding:10px 22px">谢谢观看，欢迎现场体验 Demo</span>
+    </div>
+    <div class="deck-footer"><span class="dim2">Section 04 · 经验与建议</span><span class="slide-number" data-current="17" data-total="18"></span></div>
+    <div class="notes">总结：平台首选硅基流动、七牛做备用；三条核心经验是 Key 放服务端、统一响应格式、提示词白名单加封闭数据。欢迎会后到 localhost:8324 体验所有 Demo。</div>
+  </section>
+
+  <!-- ═══ 18. 谢谢 ═══ -->
+  <section class="slide center tc" data-deck-label="谢谢">
+    <div>
+      <h1 class="h1 anim-blur-in" data-anim="blur-in" style="font-size:170px;line-height:1"><span class="gradient-text">谢谢观看</span></h1>
+      <p class="lede" style="margin:24px auto 0">基于真实项目的免费 LLM API 落地之路</p>
+      <div class="row mt-l" style="justify-content:center;gap:32px">
+        <div class="dim"><b>李南诺</b> · 24002120324</div>
+        <div class="dim2">《高级网页设计 I》组内分享</div>
+        <div class="dim2">2026-12-11</div>
+      </div>
+    </div>
+    <div class="deck-footer"><span class="dim2">LNN-OJ</span><span class="slide-number" data-current="18" data-total="18"></span></div>
+    <div class="notes">以上就是全部内容，谢谢大家。Demo 都在 localhost:8324 上跑着，欢迎随时来体验和提问。</div>
+  </section>
+
+</deck-stage>
+<script src="./_shared/runtime.js"></script>
+<script src="./_shared/echarts-theme-sync.js"></script>
+<script src="./_shared/hljs/hljs-browser.min.js"></script>
+<script>addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('pre code[class*="language-"]').forEach(el=>hljs.highlightElement(el))})</script>
+</body></html>
